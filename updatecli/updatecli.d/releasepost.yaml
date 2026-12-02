@@ -1,65 +1,55 @@
-pipelineid: releasepost
-name: Bump releasepost version
+name: "deps(releasepost): bump releasepost version"
+pipelineid: "releasepost"
+
+# Moves the action to the latest releasepost release in one pull request:
+# the default version in action.yaml. dist/ reads it at runtime, so no rebuild is needed.
 
 labels:
-  release: releasepost
+  ecosystem: releasepost
   monitor: active
+  release: releasepost
 
 actions:
   default:
-    title: Bump releasepost version to {{ source "releasepost" }}
-    kind: github/pullrequest
+    kind: "github/pullrequest"
     spec:
-      automerge: true
-      mergemethod: squash
+      title: 'deps(releasepost): bump releasepost version to {{ source "releasepost" }}'
+      merge:
+        strategy: auto
+      mergemethod: "squash"
       usetitleforautomerge: true
       labels:
-        - dependencies
-    scmid: default
+        - "dependencies"
+    scmid: "default"
+
 scms:
   default:
-    kind: github
+    kind: "github"
     spec:
-      branch: main
-      email: me@olblak.com
-      owner: updatecli
-      repository: releasepost-action
-      username: github-actions
-    disabled: false
+      branch: "{{ .scm.branch }}"
+      email: "{{ .scm.email }}"
+      owner: "{{ .scm.owner }}"
+      repository: "{{ .scm.repository }}"
+      user: "{{ .scm.user }}"
+      commitusingapi: true
+
 sources:
   releasepost:
-    name: Get latest releasepost version
-    kind: githubrelease
+    name: "Get latest releasepost version"
+    kind: "githubrelease"
     spec:
-      owner: updatecli
-      repository: releasepost
+      owner: "updatecli"
+      repository: "releasepost"
+      versionfilter:
+        kind: "semver"
+
 targets:
   action:
-    name: Bump releasepost version in action.yaml
-    kind: yaml
+    name: 'deps: bump releasepost version in action.yaml to {{ source "releasepost" }}'
+    kind: "yaml"
     spec:
-      file: action.yaml
-      key: $.inputs.version.default
-    scmid: default
-    sourceid: releasepost
-
-  dist:
-    name: "chore: rebuild the dist directory"
-    dependson:
-      - "action"
-    disablesourceinput: true
-    kind: shell
+      file: "action.yaml"
+      key: "$.inputs.version.default"
     scmid: "default"
-    spec:
-      command: |
-        npm ci
-        npm run prepare
-      changedif:
-        kind: file/checksum
-        spec:
-          files:
-            - "dist/index.js"
-            - "dist/index.js.map"
-      environments:
-        - name: "PATH"
-        - name: "HOME"
+    sourceid: "releasepost"
+

@@ -1,0 +1,56 @@
+name: "deps(updatecli): bump updatecli version used by GitHub workflows"
+pipelineid: "updatecli-version"
+
+# Only the `version` input: the updatecli/updatecli-action pin itself is
+# bumped by the githubaction autodiscovery policy in updatecli-compose.yaml.
+
+labels:
+  ecosystem: updatecli
+  monitor: active
+
+actions:
+  default:
+    kind: "github/pullrequest"
+    spec:
+      title: 'deps(updatecli): bump updatecli version to {{ source "updatecli" }}'
+      merge:
+        strategy: auto
+      mergemethod: "squash"
+      usetitleforautomerge: true
+      labels:
+        - "dependencies"
+    scmid: "default"
+
+scms:
+  default:
+    kind: "github"
+    spec:
+      branch: "{{ .scm.branch }}"
+      email: "{{ .scm.email }}"
+      owner: "{{ .scm.owner }}"
+      repository: "{{ .scm.repository }}"
+      user: "{{ .scm.user }}"
+      commitusingapi: true
+
+sources:
+  updatecli:
+    name: "Get latest updatecli version"
+    kind: "githubrelease"
+    spec:
+      owner: "updatecli"
+      repository: "updatecli"
+      versionfilter:
+        kind: "semver"
+
+targets:
+  workflows:
+    name: 'deps: bump updatecli version used by GitHub workflows to {{ source "updatecli" }}'
+    kind: "yaml"
+    spec:
+      engine: "yamlpath"
+      files:
+        - ".github/workflows/*"
+      searchpattern: true
+      key: '$.jobs.*.steps[?(@.uses =~ /^updatecli\/updatecli-action/)].with.version'
+    scmid: "default"
+    sourceid: "updatecli"

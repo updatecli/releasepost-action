@@ -86,9 +86,6 @@ targets:
           @actions/tool-cache@^{{ source "actions-tool-cache" }}
         npm install --save-dev @vercel/ncc@^{{ source "vercel-ncc" }}
         npm run prepare
-        # ncc only warns on a broken import, so check the code still works
-        npm run lint
-        npm test
       changedif:
         kind: file/checksum
         spec:

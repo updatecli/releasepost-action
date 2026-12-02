@@ -1,16 +1,16 @@
-import core from '@actions/core'
-import tool from '@actions/tool-cache'
-import exec from '@actions/exec'
+import * as core from '@actions/core'
+import * as tool from '@actions/tool-cache'
+import * as exec from '@actions/exec'
 import path from 'node:path'
 
 export async function releasepostExtract(downloadPath, downloadUrl) {
   if (downloadUrl.endsWith('.tar.gz')) {
     return tool.extractTar(downloadPath)
-  } else if (downloadUrl.endsWith('.zip')) {
-    return tool.extractZip(downloadPath)
-  } else {
-    throw new Error(`Unsupported archive type: ${downloadUrl}`)
   }
+  if (downloadUrl.endsWith('.zip')) {
+    return tool.extractZip(downloadPath)
+  }
+  throw new Error(`Unsupported archive type: ${downloadUrl}`)
 }
 
 // downloadReleasepost retrieve releasepost binary from Github Release

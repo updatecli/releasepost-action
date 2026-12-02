@@ -17,6 +17,12 @@ const temporaryPath = path.join(directory, 'TEMP')
 // Set temp and tool directories before importing (used to set global state)
 process.env['RUNNER_TEMP'] = temporaryPath
 process.env['RUNNER_TOOL_CACHE'] = cachePath
+// Collect addPath() calls in a file: without GITHUB_PATH, @actions/core prints
+// the disabled ::add-path:: command, which fails any workflow step running the tests
+await fs.mkdir(temporaryPath, {recursive: true})
+const githubPathFile = path.join(temporaryPath, 'GITHUB_PATH')
+await fs.writeFile(githubPathFile, '')
+process.env['GITHUB_PATH'] = githubPathFile
 
 // Read action.yaml file to get the version
 const actionYaml = loadYaml(

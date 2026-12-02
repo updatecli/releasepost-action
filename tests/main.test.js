@@ -8,7 +8,7 @@ import {
   releasepostExtract,
 } from 'src/main'
 import {ExitCode} from '@actions/core'
-import yaml from 'js-yaml'
+import {load as loadYaml} from 'js-yaml'
 
 const directory = path.dirname(url.fileURLToPath(import.meta.url))
 
@@ -19,7 +19,7 @@ process.env['RUNNER_TEMP'] = temporaryPath
 process.env['RUNNER_TOOL_CACHE'] = cachePath
 
 // Read action.yaml file to get the version
-const actionYaml = yaml.load(
+const actionYaml = loadYaml(
   await fs.readFile(path.join(directory, '../action.yaml'))
 )
 const version = actionYaml.inputs.version.default
@@ -30,19 +30,23 @@ const originalPlatform = process.platform
 const originalArch = process.arch
 
 const restorePlatformArch = () => {
-  Object.defineProperty(process, 'platform', {
-    value: originalPlatform,
-  })
-  Object.defineProperty(process, 'arch', {
-    value: originalArch,
+  Object.defineProperties(process, {
+    platform: {
+      value: originalPlatform,
+    },
+    arch: {
+      value: originalArch,
+    },
   })
 }
-const fakePlatformArch = (fakePlatform, fakeArch) => {
-  Object.defineProperty(process, 'platform', {
-    value: fakePlatform,
-  })
-  Object.defineProperty(process, 'arch', {
-    value: fakeArch,
+const fakePlatformArch = fakePlatform => {
+  Object.defineProperties(process, {
+    platform: {
+      value: fakePlatform,
+    },
+    arch: {
+      value: 'x64',
+    },
   })
 }
 
@@ -81,7 +85,7 @@ describe('main', () => {
   })
 
   it('linux should download', async () => {
-    fakePlatformArch('linux', 'x64')
+    fakePlatformArch('linux')
     await releasepostDownload()
     const file = path.join(
       cachePath,
@@ -96,7 +100,7 @@ describe('main', () => {
   })
 
   it('windows should download', async () => {
-    fakePlatformArch('win32', 'x64')
+    fakePlatformArch('win32')
     await releasepostDownload()
     const file = path.join(
       cachePath,
@@ -111,7 +115,7 @@ describe('main', () => {
   })
 
   it('darwin should download', async () => {
-    fakePlatformArch('darwin', 'x64')
+    fakePlatformArch('darwin')
     await releasepostDownload()
     const file = path.join(
       cachePath,

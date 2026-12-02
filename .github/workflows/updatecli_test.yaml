@@ -22,6 +22,8 @@ jobs:
           node-version-file: "package.json"
           package-manager-cache: false
         id: node
+      - name: "Validate local manifests"
+        run: "updatecli manifest validate --strict -c updatecli/updatecli.d -v updatecli/values.d/scm.yaml"
       - name: "Test updatecli in dry-run mode"
         run: "updatecli compose diff"
         env:
